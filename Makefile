@@ -1,3 +1,7 @@
+PREFIX ?= /usr/local
+BINDIR ?= $(PREFIX)/bin
+INSTALL ?= install
+
 CXXFLAGS ?= -O2 -Wall -Wextra
 CFLAGS ?= -O2
 CPPFLAGS += -Ivendor/include -Ivendor/src
@@ -11,9 +15,14 @@ orbit: shortcuts.hpp mouse.hpp help.hpp scrollback.hpp host_editor.hpp vault.hpp
 build/%.o: vendor/src/%.c
 	@mkdir -p build
 	$(CC) $(CPPFLAGS) $(CFLAGS) -std=c99 -D_DEFAULT_SOURCE -c $< -o $@
+install: orbit
+	$(INSTALL) -d "$(DESTDIR)$(BINDIR)"
+	$(INSTALL) -m 755 orbit "$(DESTDIR)$(BINDIR)/orbit"
+uninstall:
+	$(RM) "$(DESTDIR)$(BINDIR)/orbit"
 clean:
 	rm -rf build orbit
-.PHONY: clean test
+.PHONY: install uninstall clean test
 test: orbit
 	./orbit --self-test
 
